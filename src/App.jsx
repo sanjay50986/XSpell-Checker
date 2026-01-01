@@ -17,7 +17,7 @@ const App = () => {
     setInputText(e.target.value); 
     const words = e.target.value.split(" "); 
     const correctedWords = words.map(word => {
-      const correctedWord = customDictionary[word];
+      const correctedWord = customDictionary[word.toLowerCase()];
       if (correctedWord) {
         setSuggestedText(correctedWord);
         return correctedWord;
