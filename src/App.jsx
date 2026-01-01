@@ -1,43 +1,48 @@
-import React, { useEffect, useState } from 'react'
-import WeatherCard from './WeatherCard'
+import React, { useState } from 'react'
 
 const App = () => {
-
-  const [city, setCity] = useState("")
-  const [weatherData, setWeatherData] = useState(null)
-  const [loading, setLoading] = useState(false)
-
-  const fetchWeather = async () => {
-   try {
-    setLoading(true)
-    const res = await fetch(`https://api.weatherapi.com/v1/current.json?Key=d80e9af6ee0a4aab997174510253012&q=${city}`)
-    const data = await res.json()
-    setWeatherData(data)
-    setLoading(false)
-   } catch (error) {
-      alert("Failed to fetch weather data")
-   }
-  }
-
-
-  console.log(weatherData)
   
+  const [inputText, setInputText] = useState("")
+  const [suggestedText, setSuggestedText] = useState("")
+
+  const customDictionary = {
+    teh: "the",
+    wrok: "work",
+    fot: "for",
+    exampl: "example"
+  };
+
+
+  const handleInputChange = (e) => {
+    setInputText(e.target.value); 
+    const words = e.target.value.split(" "); 
+    const correctedWords = words.map(word => {
+      const correctedWord = customDictionary[word];
+      if (correctedWord) {
+        setSuggestedText(correctedWord);
+        return correctedWord;
+      }
+      return word;
+    });
+    setInputText(correctedWords.join(" "));
+  };
 
   return (
-
-    // d80e9af6ee0a4aab997174510253012
-    <div className='container'>
-      <div className='input-Box'>
-        <input
-         className='input' 
-         type='text' 
-         placeholder='Enter city name'
-         onChange={(e) => setCity(e.target.value)}
-         value={city} />
-        <button onClick={fetchWeather} className='search-btn'>Search</button>
+    <div>
+        <h1>Spell Check and Auto-Correction</h1>
+        <textarea
+          value={inputText}
+          onChange={handleInputChange}
+          placeholder="Enter text..."
+          rows={5}
+          cols={40}
+        />
+        {suggestedText && (
+          <p>
+            Did you mean: <strong>{suggestedText}</strong>?
+          </p>
+        )}
       </div>
-       {loading ? <p style={{paddingTop: "20px"}}>Loading data...</p> : weatherData && <WeatherCard weatherData={weatherData} />}
-    </div>
   )
 }
 
